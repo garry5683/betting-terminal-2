@@ -1,0 +1,132 @@
+/*
+ * Tickets panel — narrow right-hand sidebar that lists all tickets placed in the
+ * current session, newest first.  Each row is a focusable button so keyboard
+ * users can navigate the list without a mouse.
+ */
+
+/* ─── Panel shell ─── */
+.tickets-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-left: 1px solid #1e4d7a;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: #0d2440;
+  border-bottom: 1px solid #1e4d7a;
+  flex-shrink: 0;
+
+  .panel-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #94a3b8;
+    letter-spacing: 0.5px;
+    margin: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .search-btn {
+    background: none;
+    border: 1px solid #1e4d7a;
+    color: #94a3b8;
+    font-size: 0.62rem;
+    padding: 1px 6px;
+    min-height: 24px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-family: inherit;
+
+    &:hover { border-color: #f59e0b; color: #f59e0b; }
+    &:focus-visible { outline: 2px solid #f59e0b; outline-offset: 2px; }
+  }
+
+  .count {
+    background: #1e4d7a;
+    color: #cbd5e1;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+}
+
+/* ─── Scrollable ticket list ─── */
+.tickets-list {
+  overflow-y: auto;
+  flex: 1;
+  padding: 4px 0;
+
+  .empty-state {
+    color: #94a3b8;
+    text-align: center;
+    padding: 20px 8px;
+    font-size: 0.75rem;
+  }
+}
+
+/* ─── Individual ticket row (rendered as a button for keyboard accessibility) ─── */
+.ticket-item {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #152f4e;
+  padding: 7px 10px;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: background 0.1s;
+
+  &:hover { background: #163553; }
+  &:focus-visible { background: #163553; outline: 2px solid #f59e0b; outline-offset: -2px; }
+  &:last-child { border-bottom: none; }
+}
+
+/* ─── Ticket row layout (top line: number + market badge; bottom line: race, stake, client) ─── */
+.ticket-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+
+  .ticket-no {
+    color: #f59e0b;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+
+  /* Market badge: colour-coded per market type to let the cashier scan the list quickly */
+  .market-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+
+    &.market-WIN      { background: #1e4d7a; color: #93c5fd; }
+    &.market-TRIFECTA { background: #3d1a6e; color: #c084fc; }
+    &.market-PICK_4   { background: #422006; color: #f59e0b; }
+  }
+}
+
+.ticket-bottom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.72rem;
+
+  .race { color: #94a3b8; }
+  .stake { color: #22c55e; font-weight: 600; }
+  .client { color: #94a3b8; margin-left: auto; }
+}

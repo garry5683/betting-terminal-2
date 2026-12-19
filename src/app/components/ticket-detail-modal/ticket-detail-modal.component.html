@@ -1,0 +1,63 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div
+    class="modal-panel"
+    appModalFocusTrap
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ticket-detail-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="ticket-detail-title" class="modal-title">Ticket #{{ ticket().ticketNo }}</h2>
+      <button type="button" class="close-btn" aria-label="Close ticket details" (click)="close.emit()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="detail-row">
+        <span class="label">Market</span>
+        <span class="value market">{{ formatMarket(ticket().market) }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Race</span>
+        <span class="value">Race {{ ticket().raceNo }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Selections</span>
+        <div class="selections">
+          @for (sel of ticket().selections; track $index) {
+            <div class="selection-item">
+              <span class="sel-race">Race {{ sel.raceNo }}</span>
+              <span class="sel-runner">
+                #{{ sel.runnerNo }} {{ sel.runnerName }}
+                @if (sel.odds) {
+                  <span class="sel-odds">@ {{ sel.odds | number:'1.2-2' }}</span>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+      <div class="detail-row">
+        <span class="label">Stake</span>
+        <span class="value stake">${{ ticket().stake | number:'1.2-2' }}</span>
+      </div>
+      @if (potentialReturn(); as payout) {
+        <div class="detail-row">
+          <span class="label">Est. Return</span>
+          <span class="value payout">${{ payout | number:'1.2-2' }}</span>
+        </div>
+      }
+      <div class="detail-row">
+        <span class="label">Client</span>
+        <span class="value">{{ ticket().clientId ?? 'Anonymous' }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="label">Time</span>
+        <span class="value time">{{ ticket().timestamp | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-print" (click)="printTicket()">Print Receipt</button>
+      <button type="button" class="btn-close" (click)="close.emit()">Close (Esc)</button>
+    </div>
+  </div>
+</div>

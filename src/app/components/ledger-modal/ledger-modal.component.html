@@ -1,0 +1,47 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div
+    class="modal-panel"
+    appModalFocusTrap
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ledger-modal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="ledger-modal-title" class="modal-title">{{ title() }}</h2>
+      <button type="button" class="close-btn" aria-label="Close ledger" (click)="close.emit()">✕</button>
+    </div>
+    <div class="ledger-body">
+      @if (entries().length === 0) {
+        <div class="no-entries">No transactions recorded yet.</div>
+      } @else {
+        <table class="ledger-table">
+          <caption class="sr-only">Transaction ledger</caption>
+          <thead>
+            <tr>
+              <th scope="col">Date &amp; Time</th>
+              <th scope="col">Description</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries(); track entry.id) {
+              <tr [class.debit]="entry.type === 'DEBIT'">
+                <td class="time">{{ entry.timestamp | date:'dd/MM/yy HH:mm:ss' }}</td>
+                <td class="desc">{{ entry.description }}</td>
+                <td class="amount" [class.debit-amt]="entry.type === 'DEBIT'">
+                  {{ entry.type === 'DEBIT' ? '-' : '+' }}${{ entry.amount | number:'1.2-2' }}
+                </td>
+                <td class="balance">${{ entry.resultingBalance | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-close" (click)="close.emit()">Close (Esc)</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,288 @@
+<!-- Skip navigation: lets keyboard users jump past the race board directly to cashier controls -->
+<a href="#main-controls" class="skip-link">Skip to cashier controls</a>
+
+<div class="terminal-shell">
+  <!-- Hidden page title for screen readers and SEO crawlers -->
+  <h1 class="sr-only">Flemington Classic — Cashier Terminal</h1>
+
+  <!-- ══════════════ LEFT: RACE BOARD ══════════════ -->
+  <section class="left-panel" aria-label="Race Board">
+    @if (meeting(); as activeMeeting) {
+      <app-race-board
+        [meeting]="activeMeeting"
+        [selectedMarket]="selectedMarket()"
+        [selectedRaceNo]="selectedRaceNo()"
+        [highlightedRaceNos]="highlightedRaceNos()"
+        (raceSelected)="selectRace($event)"
+        (runnerSelected)="onBoardRunnerSelected($event)"
+      ></app-race-board>
+    } @else {
+      <div class="loading">Loading meeting data...</div>
+    }
+  </section>
+
+  <!-- ══════════════ RIGHT: CASHIER CONTROLS ══════════════ -->
+  <main id="main-controls" class="right-panel" aria-label="Cashier Controls">
+
+    <!-- TOP ROW: Client + Terminal Balance -->
+    <div class="top-row">
+      <!-- Client Login / Info -->
+      <div class="client-section">
+        @if (!activeClient()) {
+          <div class="login-box">
+            <h3 class="login-title">Client Login <span class="shortcut">[F2]</span></h3>
+            <div class="login-fields">
+              <div class="field-group">
+                <label for="client-id-input">Client ID</label>
+                <input
+                  id="client-id-input"
+                  #clientIdRef
+                  type="text"
+                  class="login-input"
+                  [ngModel]="clientIdInput()"
+                  (ngModelChange)="clientIdInput.set($event); loginError.set('')"
+                  placeholder="e.g. C101"
+                  aria-required="true"
+                  autocomplete="username"
+                  maxlength="10"
+                  [attr.aria-describedby]="loginError() ? 'login-error-msg' : null"
+                  (keydown.enter)="onClientIdEnter()"
+                  [disabled]="loginLoading()"
+                />
+              </div>
+              <div class="field-group">
+                <label for="client-pin-input">PIN</label>
+                <input
+                  id="client-pin-input"
+                  #pinRef
+                  type="password"
+                  class="login-input pin-input"
+                  [ngModel]="pinInput()"
+                  (ngModelChange)="pinInput.set($event); loginError.set('')"
+                  placeholder="PIN"
+                  aria-required="true"
+                  autocomplete="off"
+                  maxlength="8"
+                  [attr.aria-describedby]="loginError() ? 'login-error-msg' : null"
+                  (keydown.enter)="onPinEnter()"
+                  [disabled]="loginLoading()"
+                />
+              </div>
+              <button type="button" class="login-btn" (click)="doLogin()" [disabled]="loginLoading()">
+                {{ loginLoading() ? '...' : 'Login' }}
+              </button>
+              @if (clientIdInput() || pinInput() || loginError()) {
+                <button type="button" class="clear-login-btn" (click)="clearLogin()" title="Clear login fields">
+                  Clear
+                </button>
+              }
+            </div>
+            @if (loginError()) {
+              <div id="login-error-msg" class="login-error" role="alert">{{ loginError() }}</div>
+            }
+          </div>
+        } @else {
+          @if (activeClient(); as client) {
+            <div class="client-info">
+              <div class="client-detail">
+                <span class="client-id">{{ client.clientId }}</span>
+                <span class="client-name">{{ client.clientName }}</span>
+              </div>
+              <div class="client-balance">
+                <span class="bal-label">Balance</span>
+                <span class="bal-value">${{ client.balance | number:'1.2-2' }}</span>
+              </div>
+              <button type="button" class="logout-btn" (click)="logout()">Logout</button>
+            </div>
+          }
+        }
+      </div>
+
+      <!-- Terminal Balance: shows static terminal identity, a live 1-second clock, the
+           running cash balance, and a shortcut button to the F8 ledger modal -->
+      <div class="terminal-balance">
+        <!-- Terminal metadata row: ID, name, and live clock (updates every second) -->
+        <div class="terminal-meta">
+          <span class="terminal-id-name">{{ config.terminalId }} · {{ config.terminalName }}</span>
+          <span class="terminal-clock">{{ currentTime() | date:'HH:mm:ss' }}</span>
+        </div>
+        <span class="tb-label">Terminal</span>
+        <span class="tb-amount">${{ terminalBalance() | number:'1.2-2' }}</span>
+        <button type="button" class="ledger-btn" (click)="openLedgerModal()">F8 Ledger</button>
+      </div>
+    </div>
+
+    <!-- MARKETS ROW -->
+    <div class="markets-row">
+      <div id="market-row-label" class="row-label">Market</div>
+      <div class="market-buttons" role="group" aria-labelledby="market-row-label">
+        <button
+          type="button"
+          class="market-btn"
+          [class.active]="selectedMarket() === 'WIN'"
+          [attr.aria-pressed]="selectedMarket() === 'WIN'"
+          (click)="selectMarket('WIN')"
+        >WIN <span class="key">[W]</span></button>
+        <button
+          type="button"
+          class="market-btn"
+          [class.active]="selectedMarket() === 'TRIFECTA'"
+          [attr.aria-pressed]="selectedMarket() === 'TRIFECTA'"
+          (click)="selectMarket('TRIFECTA')"
+        >TRIFECTA <span class="key">[T]</span></button>
+        <button
+          type="button"
+          class="market-btn"
+          [class.active]="selectedMarket() === 'PICK_4'"
+          [attr.aria-pressed]="selectedMarket() === 'PICK_4'"
+          (click)="selectMarket('PICK_4')"
+        >PICK 4 <span class="key">[F4]</span></button>
+      </div>
+    </div>
+
+    <!-- RACES ROW -->
+    <div class="races-row">
+      <div id="race-row-label" class="row-label">Race</div>
+      <div class="race-buttons" role="group" aria-labelledby="race-row-label">
+        @if (meeting(); as activeMeeting) {
+          @for (race of activeMeeting.races; track race.raceNo) {
+            <button
+              type="button"
+              class="race-btn"
+              [class.active]="selectedRaceNo() === race.raceNo"
+              [class.available]="enabledRaceNos().has(race.raceNo) && selectedRaceNo() !== race.raceNo"
+              [class.disabled]="!enabledRaceNos().has(race.raceNo)"
+              [disabled]="!enabledRaceNos().has(race.raceNo)"
+              [attr.aria-pressed]="selectedRaceNo() === race.raceNo"
+              (click)="selectRace(race.raceNo)"
+            >
+              {{ race.raceName }} <span class="key">[{{ race.raceNo }}]</span>
+            </button>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- LOWER AREA: Booking + Tickets -->
+    <div class="lower-area">
+
+      <!-- BOOKING / BET SLIP -->
+      <div class="booking-area">
+        @if (!selectedMarket()) {
+          <div class="booking-placeholder">
+            <span>Select a market to begin</span>
+          </div>
+        } @else if (selectedRaceNo() === null) {
+          <div class="booking-placeholder">
+            <span>Select a race for {{ selectedMarketLabel() }}</span>
+          </div>
+        } @else {
+          <div class="booking-panel">
+            <div class="booking-header">
+              <h3 class="booking-title">{{ selectedMarketLabel() }} — Race {{ selectedRaceNo() }}</h3>
+            </div>
+            <div class="booking-inputs">
+              @for (label of selectionLabels(); track label) {
+                <div class="input-row">
+                  <label [for]="'runner-input-' + $index">{{ label }}</label>
+                  <input
+                    [id]="'runner-input-' + $index"
+                    #runnerRef
+                    type="number"
+                    class="runner-input"
+                    [class.has-error]="inputErrors()[$index]"
+                    [ngModel]="runnerInputs()[$index]"
+                    (ngModelChange)="onRunnerInputChange($index, $event)"
+                    (focus)="onRunnerFocus($index)"
+                    placeholder="No."
+                    min="1"
+                    step="1"
+                    aria-required="true"
+                    [attr.aria-invalid]="!!inputErrors()[$index]"
+                    (keydown.enter)="onRunnerEnter($index)"
+                  />
+                  @if (inputErrors()[$index]) {
+                    <span class="field-error" role="alert">{{ inputErrors()[$index] }}</span>
+                  }
+                </div>
+              }
+              <div class="input-row stake-row">
+                <label for="stake-input">Stake ($)</label>
+                <input
+                  id="stake-input"
+                  #stakeRef
+                  type="number"
+                  class="stake-input"
+                  [class.has-error]="stakeError()"
+                  [ngModel]="stakeInput()"
+                  (ngModelChange)="onStakeInputChange($event)"
+                  placeholder="0.00"
+                  min="0.01"
+                  step="0.50"
+                  aria-required="true"
+                  [attr.aria-invalid]="!!stakeError()"
+                  (keydown.enter)="onStakeEnter()"
+                />
+                @if (stakeError()) {
+                  <span class="field-error" role="alert">{{ stakeError() }}</span>
+                }
+              </div>
+              <!-- Estimated return: appears once every runner slot and the stake hold valid values.
+                   WIN = odds × stake | TRIFECTA = (sum of 3 odds) × stake | PICK 4 = (sum of 4 odds) × stake -->
+              @if (potentialReturn(); as ret) {
+                <div class="return-row" aria-live="polite">
+                  <span class="return-label">Est. Return</span>
+                  <span class="return-value">${{ ret | number:'1.2-2' }}</span>
+                </div>
+              }
+            </div>
+            <div class="booking-actions">
+              <button type="button" class="btn-place" (click)="placeBet()">Place Bet ↵</button>
+              <button type="button" class="btn-reset" (click)="resetAll()">Reset</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- TICKETS PANEL -->
+      <app-tickets-panel
+        [tickets]="tickets()"
+        (ticketSelected)="openTicketDetail($event)"
+        (searchRequested)="openSearchModal()"
+      ></app-tickets-panel>
+
+    </div>
+  </main>
+
+  <!-- FOOTER STATUS BAR -->
+  <footer>
+    <app-status-bar [message]="statusMessage()"></app-status-bar>
+  </footer>
+
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+@if (showTicketDetail(); as ticket) {
+  <app-ticket-detail-modal
+    [ticket]="ticket"
+    (close)="closeAllModals()"
+  ></app-ticket-detail-modal>
+}
+
+@if (showSearchModal()) {
+  <app-ticket-search-modal
+    (close)="closeAllModals()"
+    (selectTicket)="onTicketSelected($event)"
+  ></app-ticket-search-modal>
+}
+
+@if (showLedgerModal()) {
+  <app-ledger-modal
+    [clientId]="activeClient()?.clientId ?? null"
+    (close)="closeAllModals()"
+  ></app-ledger-modal>
+}
+
+@if (showHelpModal()) {
+  <app-help-modal (close)="closeAllModals()"></app-help-modal>
+}

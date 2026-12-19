@@ -1,0 +1,99 @@
+@use '../../../styles/modal';
+
+/*
+ * Ticket detail modal — displays the full record of a single issued ticket.
+ * The footer is split (space-between) to place Print Receipt on the left and
+ * Close on the right, matching common receipt dialog conventions.
+ */
+
+.modal-panel {
+  width: 420px;
+}
+
+/* ─── Footer: overrides the shared right-aligned default to add the Print button ─── */
+.modal-footer {
+  justify-content: space-between;
+
+  .btn-print {
+    background: none;
+    border: 1px solid #334155;
+    color: #94a3b8;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: inherit;
+
+    &:hover { border-color: #60a5fa; color: #60a5fa; }
+    &:focus-visible {
+      border-color: #60a5fa;
+      color: #60a5fa;
+      outline: 2px solid #60a5fa;
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* ─── Ticket data body ─── */
+.modal-body {
+  padding: 16px;
+}
+
+.detail-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 10px;
+  gap: 12px;
+
+  .label {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    width: 80px;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  .value {
+    color: #e2e8f0;
+    font-size: 0.875rem;
+    &.market { color: #f59e0b; font-weight: 700; }
+    &.stake { color: #22c55e; font-weight: 700; font-size: 1rem; }
+    &.payout { color: #60a5fa; font-weight: 700; }
+    &.time { font-size: 0.8rem; color: #94a3b8; }
+  }
+}
+
+.selections {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.selection-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  .sel-race {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    width: 50px;
+    flex-shrink: 0;
+  }
+
+  .sel-runner {
+    color: #e2e8f0;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .sel-odds {
+    color: #22c55e;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-left: 4px;
+  }
+}

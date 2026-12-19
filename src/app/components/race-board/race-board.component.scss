@@ -1,0 +1,136 @@
+.race-board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.meeting-header {
+  padding: 10px 14px;
+  background: #0d2440;
+  border-bottom: 2px solid #1e4d7a;
+  flex-shrink: 0;
+
+  .meeting-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #f59e0b;
+    margin: 0 0 4px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .meeting-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+
+    .venue { color: #cbd5e1; }
+    .date { color: #94a3b8; }
+  }
+}
+
+.races-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 6px;
+  padding: 8px;
+  overflow-y: auto;
+  flex: 1;
+
+  /*
+   * When the meeting has exactly 5 races the last card lands alone in the third row.
+   * This :has() selector stretches it across both columns so the grid looks balanced.
+   * Falls back gracefully in browsers without :has() support (card stays in one column).
+   */
+  &:has(.race-card:nth-child(5):last-child) .race-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.race-card {
+  background: #0f2d4a;
+  border: 1px solid #1e4d7a;
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 0.15s, opacity 0.15s;
+
+  /* selectable: a market is chosen and this race supports it → pointer cursor + hover glow */
+  &.selectable {
+    cursor: pointer;
+
+    &:hover { border-color: #60a5fa; }
+    &:focus-visible {
+      outline: 2px solid #f59e0b;
+      outline-offset: 2px;
+      border-color: #f59e0b;
+    }
+  }
+
+  /*
+   * dimmed: either the race does not support the current market, or for PICK_4 the user
+   * has not yet chosen a starting race.  pointer-events:none blocks runner clicks so the
+   * cashier cannot accidentally book a selection on an ineligible race.
+   */
+  &.dimmed {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  /* highlighted: this race is part of the active bet's target legs (or is the selected race) */
+  &.highlighted {
+    border-color: #f59e0b;
+    background: #1a3a5c;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+  }
+}
+
+.race-title {
+  background: #1e4d7a;
+  color: #fbbf24; /* lighter than the accent: 4.5:1+ on this background */
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 4px 8px;
+  text-align: center;
+
+  .highlighted & {
+    background: #c98a2c;
+    color: #0b1d30;
+  }
+}
+
+.runners-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+
+  thead tr {
+    background: #0d2440;
+    th {
+      color: #94a3b8;
+      padding: 3px 6px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      border-bottom: 1px solid #1e4d7a;
+    }
+  }
+
+  tbody tr {
+    height: 24px; /* WCAG 2.2 minimum target size */
+    border-bottom: 1px solid #152f4e;
+    &:last-child { border-bottom: none; }
+    &:hover { background: #163553; cursor: pointer; }
+    &:focus-visible { background: #163553; outline: 2px solid #f59e0b; outline-offset: -1px; }
+
+    td { padding: 3px 6px; color: #cbd5e1; }
+    .runner-no { color: #f59e0b; font-weight: 700; width: 24px; }
+    .runner-name { color: #e2e8f0; }
+    .odds { color: #22c55e; font-weight: 600; text-align: right; }
+  }
+}

@@ -1,0 +1,62 @@
+@use '../../../styles/modal';
+
+/*
+ * Ledger modal — opened with F8.
+ * Shows either the terminal cash-credit ledger (all bets) or a client debit ledger,
+ * depending on the clientId input passed from the parent.
+ * The table header is position:sticky so column titles remain visible while scrolling.
+ */
+
+.modal-panel {
+  width: 640px;
+  max-height: 80vh;
+}
+
+/* ─── Scrollable table body ─── */
+.ledger-body {
+  overflow-y: auto;
+  flex: 1;
+
+  .no-entries {
+    color: #94a3b8; text-align: center; padding: 24px; font-size: 0.875rem;
+  }
+}
+
+/* ─── Transaction table ─── */
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+
+  thead tr {
+    background: #0d2440;
+    position: sticky;
+    top: 0;
+
+    th {
+      color: #94a3b8;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #1e4d7a;
+    }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid #152f4e;
+    &:hover { background: #163553; }
+    /* Subtle red tint on debit rows so the cashier can distinguish client charges at a glance */
+    &.debit { background: rgba(239,68,68,0.04); }
+    &:last-child { border-bottom: none; }
+
+    td { padding: 7px 12px; }
+    .time { color: #94a3b8; font-size: 0.75rem; }
+    .desc { color: #cbd5e1; }
+    .amount { color: #22c55e; font-weight: 600; }
+    .amount.debit-amt { color: #f87171; }
+    .balance { color: #e2e8f0; font-weight: 600; }
+  }
+}

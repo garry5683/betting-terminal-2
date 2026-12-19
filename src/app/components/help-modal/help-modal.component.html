@@ -1,0 +1,100 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div
+    class="modal-panel"
+    appModalFocusTrap
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="help-modal-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="help-modal-title" class="modal-title">Terminal Reference</h2>
+      <button type="button" class="close-btn" aria-label="Close help" (click)="close.emit()">✕</button>
+    </div>
+
+    <div class="help-body">
+      <div class="help-columns">
+
+        <!-- Left: Keyboard shortcuts -->
+        <div class="help-section">
+          <h3 class="section-title">Keyboard Shortcuts</h3>
+          <table class="shortcuts-table">
+            <caption class="sr-only">Keyboard Shortcuts</caption>
+            <tbody>
+              <tr><td class="key-cell"><kbd>W</kbd></td><td>WIN market</td></tr>
+              <tr><td class="key-cell"><kbd>T</kbd></td><td>TRIFECTA market</td></tr>
+              <tr><td class="key-cell"><kbd>F4</kbd></td><td>PICK 4 market</td></tr>
+              <tr class="gap"><td></td><td></td></tr>
+              <tr><td class="key-cell"><kbd>1</kbd> – <kbd>5</kbd></td><td>Select Race 1 – 5</td></tr>
+              <tr class="gap"><td></td><td></td></tr>
+              <tr><td class="key-cell"><kbd>F2</kbd></td><td>Focus Client ID field</td></tr>
+              <tr><td class="key-cell"><kbd>F6</kbd></td><td>Search tickets</td></tr>
+              <tr><td class="key-cell"><kbd>F8</kbd></td><td>View ledger</td></tr>
+              <tr><td class="key-cell"><kbd>F1</kbd></td><td>This reference screen</td></tr>
+              <tr class="gap"><td></td><td></td></tr>
+              <tr><td class="key-cell"><kbd>Enter</kbd></td><td>Advance field / Place Bet</td></tr>
+              <tr><td class="key-cell"><kbd>Esc</kbd></td><td>Close modal</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right: Markets + credentials -->
+        <div class="help-section">
+          <h3 class="section-title">Markets</h3>
+          <div class="market-guide">
+            <div class="market-entry">
+              <span class="market-badge win">WIN</span>
+              <p>Pick the runner that finishes 1st. Requires 1 runner number.</p>
+            </div>
+            <div class="market-entry">
+              <span class="market-badge trifecta">TRIFECTA</span>
+              <p>Predict the exact 1st, 2nd and 3rd finishers. Requires 3 unique runners in order.</p>
+            </div>
+            <div class="market-entry">
+              <span class="market-badge pick4">PICK 4</span>
+              <p>Select one winner from each of 4 consecutive races. Choose a starting race, then enter 4 runner numbers.</p>
+            </div>
+          </div>
+
+          <h3 class="section-title creds-title">Test Client Credentials</h3>
+          <table class="creds-table">
+            <caption class="sr-only">Test Client Credentials</caption>
+            <thead>
+              <tr>
+                <th scope="col">Client ID</th>
+                <th scope="col">PIN</th>
+                <th scope="col">Name</th>
+                <th scope="col">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="cred-id">C101</td>
+                <td>••••</td>
+                <td>Aarav Nair</td>
+                <td class="cred-bal">$500.00</td>
+              </tr>
+              <tr>
+                <td class="cred-id">C102</td>
+                <td>••••</td>
+                <td>Maya Menon</td>
+                <td class="cred-bal">$120.00</td>
+              </tr>
+              <tr>
+                <td class="cred-id">C103</td>
+                <td>••••</td>
+                <td>Rohan Sharma</td>
+                <td class="cred-bal">$1,000.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-close" (click)="close.emit()">Close (Esc)</button>
+    </div>
+  </div>
+</div>

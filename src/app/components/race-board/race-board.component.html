@@ -1,0 +1,66 @@
+<div class="race-board">
+  <div class="meeting-header">
+    <h2 class="meeting-name">{{ meeting().meetingName }}</h2>
+    <div class="meeting-meta">
+      <span class="venue">{{ meeting().venueName }}</span>
+      <span class="date">{{ meeting().meetingDate }}</span>
+    </div>
+  </div>
+
+  <!-- Race cards grid.
+       CSS state classes are mutually exclusive in practice:
+         highlighted  = part of the active bet's target legs
+         dimmed       = market not supported OR PICK_4 pre-selection (pointer-events blocked)
+         selectable   = market chosen and race supports it (shows pointer cursor + hover effect) -->
+  <div class="races-grid">
+    @for (race of meeting().races; track race.raceNo) {
+      <div
+        class="race-card"
+        role="button"
+        [attr.tabindex]="dimmedSet().has(race.raceNo) || selectedMarket() === null ? -1 : 0"
+        [attr.aria-label]="race.raceName + (dimmedSet().has(race.raceNo) ? ' (unavailable)' : '')"
+        [attr.aria-disabled]="dimmedSet().has(race.raceNo) ? 'true' : null"
+        [class.highlighted]="highlightedSet().has(race.raceNo)"
+        [class.dimmed]="dimmedSet().has(race.raceNo)"
+        [class.selectable]="selectedMarket() !== null && selectableSet().has(race.raceNo)"
+        (click)="onRaceClick(race.raceNo)"
+        (keydown.enter)="onRaceClick(race.raceNo)"
+        (keydown.space)="$event.preventDefault(); onRaceClick(race.raceNo)"
+      >
+        <div class="race-title">{{ race.raceName }}</div>
+        <table class="runners-table">
+          <caption class="sr-only">Runners for {{ race.raceName }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">No</th>
+              <th scope="col">Runner</th>
+              <th scope="col">Odds</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (runner of race.runners; track runner.runnerNo) {
+              <!-- role="button" on <tr> overrides the implicit table-row role.
+                   This is a deliberate trade-off: keeping the <table> layout preserves
+                   the aligned column headers while still providing keyboard access.
+                   The aria-label gives screen readers a full description of each runner
+                   so the cell structure is not needed for comprehension. -->
+              <tr
+                class="runner-row"
+                role="button"
+                tabindex="0"
+                [attr.aria-label]="'Select ' + runner.runnerName + ', runner ' + runner.runnerNo + ', odds ' + (runner.odds | number:'1.2-2')"
+                (click)="onRunnerClick($event, race.raceNo, runner.runnerNo)"
+                (keydown.enter)="onRunnerClick($event, race.raceNo, runner.runnerNo)"
+                (keydown.space)="$event.preventDefault(); onRunnerClick($event, race.raceNo, runner.runnerNo)"
+              >
+                <td class="runner-no">{{ runner.runnerNo }}</td>
+                <td class="runner-name">{{ runner.runnerName }}</td>
+                <td class="odds">{{ runner.odds | number:'1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

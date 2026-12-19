@@ -1,0 +1,27 @@
+<div class="tickets-panel">
+  <div class="panel-header">
+    <h3 class="panel-title">Tickets</h3>
+    <div class="header-actions">
+      <button type="button" class="search-btn" title="Search tickets (F6)" (click)="searchRequested.emit()">F6 Search</button>
+      <span class="count">{{ tickets().length }}</span>
+    </div>
+  </div>
+  <div class="tickets-list">
+    @if (tickets().length === 0) {
+      <div class="empty-state">No tickets placed yet.</div>
+    }
+    @for (ticket of tickets(); track ticket.ticketNo) {
+      <button type="button" class="ticket-item" (click)="ticketSelected.emit(ticket)">
+        <div class="ticket-top">
+          <span class="ticket-no">#{{ ticket.ticketNo }}</span>
+          <span class="market-badge" [class]="'market-' + ticket.market">{{ formatMarket(ticket.market) }}</span>
+        </div>
+        <div class="ticket-bottom">
+          <span class="race">Race {{ ticket.raceNo }}</span>
+          <span class="stake">${{ ticket.stake | number:'1.2-2' }}</span>
+          <span class="client">{{ ticket.clientId ?? 'Anon' }}</span>
+        </div>
+      </button>
+    }
+  </div>
+</div>

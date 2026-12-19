@@ -1,0 +1,14 @@
+<div class="status-bar" role="status" aria-live="polite">
+  <div class="message" [class.success]="message()?.type === 'success'" [class.error]="message()?.type === 'error'" [class.info]="message()?.type === 'info'">
+    @if (message(); as msg) {
+      <span class="icon">
+        @if (msg.type === 'success') { ✓ }
+        @if (msg.type === 'error') { ✗ }
+        @if (msg.type === 'info') { ℹ }
+      </span>
+      {{ msg.text }}
+    } @else {
+      <span class="idle">Ready — F1: Help &nbsp;|&nbsp; F2: Login &nbsp;|&nbsp; W/T/F4: Market &nbsp;|&nbsp; 1–5: Race &nbsp;|&nbsp; F6: Search &nbsp;|&nbsp; F8: Ledger &nbsp;|&nbsp; Esc: Close</span>
+    }
+  </div>
+</div>

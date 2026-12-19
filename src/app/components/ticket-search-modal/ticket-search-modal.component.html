@@ -1,0 +1,50 @@
+<div class="modal-backdrop" (click)="close.emit()">
+  <div
+    class="modal-panel"
+    appModalFocusTrap
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ticket-search-title"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="modal-header">
+      <h2 id="ticket-search-title" class="modal-title">Search Tickets (F6)</h2>
+      <button type="button" class="close-btn" aria-label="Close ticket search" (click)="close.emit()">✕</button>
+    </div>
+    <div class="search-input-wrap">
+      <input
+        #searchInput
+        class="search-input"
+        type="search"
+        aria-label="Search tickets by number, market, or runner name"
+        placeholder="Search by Ticket No, Market, or Runner Name..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchInput($event)"
+        (keydown)="onSearchKeyDown($event)"
+      />
+    </div>
+    <div class="results-list">
+      @if (results().length === 0) {
+        <div class="no-results">{{ searchQuery() ? 'No matching tickets found.' : 'No tickets placed yet.' }}</div>
+      }
+      @for (ticket of results(); track ticket.ticketNo; let i = $index) {
+        <button
+          type="button"
+          class="result-item"
+          [class.active]="i === activeIndex()"
+          (mouseenter)="activeIndex.set(i)"
+          (click)="onSelect(ticket)"
+        >
+          <span class="ticket-no">#{{ ticket.ticketNo }}</span>
+          <span class="market">{{ formatMarket(ticket.market) }}</span>
+          <span class="race">Race {{ ticket.raceNo }}</span>
+          <span class="stake">${{ ticket.stake | number:'1.2-2' }}</span>
+          <span class="client">{{ ticket.clientId ?? 'Anon' }}</span>
+        </button>
+      }
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-close" (click)="close.emit()">Close (Esc)</button>
+    </div>
+  </div>
+</div>

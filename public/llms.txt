@@ -1,0 +1,24 @@
+# Flemington Classic Cashier Terminal
+
+> A single-screen demo terminal where a cashier enters horse racing bets. It runs entirely in the browser with dummy data: no real money, accounts or races.
+
+The whole app is one page: [open the terminal](https://betting-terminal-2.vercel.app/). It needs JavaScript. State is held in memory and resets on reload.
+
+## What it does
+
+- Shows one race meeting with five races, their runners and odds.
+- Takes bets in three markets: WIN (one runner), TRIFECTA (first three runners in exact order) and PICK 4 (winners of four consecutive races).
+- Places bets anonymously or for a logged-in client, whose balance is then charged.
+- Lists placed tickets, with ticket search and a transaction ledger.
+
+## How to place a bet
+
+1. Choose a market, then a race that supports it.
+2. Enter runner numbers, or select runners on the race board.
+3. Enter a stake and choose Place Bet.
+
+## Keyboard shortcuts
+
+- W, T, F4: choose WIN, TRIFECTA or PICK 4
+- 1 to 5: choose a race
+- F1: help, F2: client login, F6: ticket search, F8: ledger, Esc: close a dialog

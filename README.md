@@ -26,7 +26,7 @@ To run a Lighthouse audit, build and serve the real production files on `http://
 npm run preview
 ```
 
-> `vercel.json` deploys the build as plain static files, so missing paths return a real 404 instead of the app page, and sends the security headers (including `frame-ancestors`, which browsers ignore in a `<meta>` tag). If client-side routes are ever added, add a rewrite to `/index.html` for them.
+> `vercel.json` deploys the build as plain static files, so missing paths return a real 404 instead of the app page, and sends the security headers (including `frame-ancestors`, which browsers ignore in a `<meta>` tag). If client-side routes are ever added, route them to `/index.html` before the 404 rule.
 
 ---
 
